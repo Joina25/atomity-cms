@@ -120,4 +120,41 @@
     pointer-events: none;
     color: var(--atomity-gray-400);
   }
+
+  .editor-scroll-area {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  .editor-scroll-area[data-scrolling="true"] {
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  @supports selector(::-webkit-scrollbar-button) {
+  .editor-scroll-area,
+  .editor-scroll-area[data-scrolling="true"] {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  }
+
+  .editor-scroll-area::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .editor-scroll-area::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  .editor-scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .editor-scroll-area::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: transparent;
+  }
+  .editor-scroll-area[data-scrolling="true"]::-webkit-scrollbar-thumb{
+    background: var(--border-strong);
+  }
 }

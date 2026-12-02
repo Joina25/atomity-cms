@@ -144,6 +144,30 @@ interface Banner {
   message: string;
 }
 
+function useAutoHideScrollbar() {
+  const [isScrolling, setIsScrolling] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const onScroll = useCallback(() => {
+    setIsScrolling(true);
+
+    if (timer.current !== null) clearTimeout(timer.current);
+
+    timer.current = setTimeout(() => {
+      setIsScrolling(false);
+      timer.current = null;
+    }, 700);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (timer.current !== null) clearTimeout(timer.current);
+    };
+  }, []);
+
+  return { isScrolling, onScroll };
+}
+
 function ContentEditor({
   contentId,
   initial,
@@ -159,6 +183,8 @@ function ContentEditor({
 }) {
   const router = useRouter();
   const toast = useToast();
+  const articleScroll = useAutoHideScrollbar();
+  const sidebarScroll = useAutoHideScrollbar();
 
   const savingRef = useRef(false);
 
@@ -344,7 +370,7 @@ function ContentEditor({
   const titleError = errors.title ?? (titleProblem ? "Add a title to publish." : undefined);
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col lg:h-full lg:min-h-0 lg:overflow-hidden">
       {/* Action bar */}
       <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-page/95 px-[var(--page-pad)] py-2.5 backdrop-blur">
         <GuardedLink href="/content" className="flex items-center gap-1.5 text-[12px] font-semibold text-secondary hover:text-ink">
@@ -443,8 +469,11 @@ function ContentEditor({
       )}
 
       {/* Writing area + sidebar */}
-      <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-5 p-[var(--page-pad)] lg:grid-cols-[minmax(0,1fr)_var(--editor-sidebar-w)]">
-        <div className="flex min-w-0 flex-col gap-3">
+      <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-5 p-[var(--page-pad)] lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_var(--editor-sidebar-w)] lg:grid-rows-1">
+        <div className="flex min-w-0 flex-col gap-3 lg:min-h-0 lg:overflow-y-auto editor-scroll-area"
+        data-scrolling={articleScroll.isScrolling}
+        onScroll={articleScroll.onScroll}
+        >
           <div>
             <label htmlFor="content-title" className="sr-only">
               Title
@@ -480,7 +509,9 @@ function ContentEditor({
           )}
         </div>
 
-        <aside aria-label="Content settings" className="min-w-0">
+        <aside aria-label="Content settings" className="min-w-0 lg:min-h-0 lg:overflow-y-auto editor-scroll-area"
+        data-scrolling={sidebarScroll.isScrolling}
+        onScroll={sidebarScroll.onScroll}>
           <EditorSidebar
             form={form}
             type={type}
@@ -548,14 +579,14 @@ function StatusBanner({ banner, onReload, onDismiss }: { banner: Banner; onReloa
 
 function EditorSkeleton() {
   return (
-    <div className="flex flex-col" aria-busy="true" aria-label="Loading content">
+    <div className="flex flex-col lg:h-full lg:min-h-0 lg:overflow-hidden" aria-busy="true" aria-label="Loading content">
       <div className="h-[53px] border-b border-line" />
-      <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-5 p-[var(--page-pad)] lg:grid-cols-[minmax(0,1fr)_var(--editor-sidebar-w)]">
-        <div className="flex flex-col gap-4">
+      <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-5 p-[var(--page-pad)] lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_var(--editor-sidebar-w)] lg:grid-rows-1">
+        <div className="flex flex-col gap-4 lg:min-h-0 lg:overflow-y-auto">
           <div className="skeleton h-9 w-2/3" />
           <div className="skeleton h-[460px] w-full !rounded-lg" />
         </div>
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 lg:min-h-0 lg:overflow-y-auto">
           {[120, 180, 160, 140].map((h) => (
             <div key={h} className="skeleton w-full !rounded-lg" style={{ height: h }} />
           ))}
